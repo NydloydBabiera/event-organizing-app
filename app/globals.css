@@ -5,22 +5,181 @@
   --foreground: #171717;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme {
+  --color-primary: #03befc;
+  --color-primary-hover: #5fd0f5;
+  --color-secondary: #03befc;
+  --color-error: #f70000;
+  --color-warning: #00a9f7;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #171717;
+
+  --animate-fade-in: fadeIn 0.15s ease-out;
+  --font-roboto: "Roboto", sans-serif;
+  --font-poppins: "Poppins", sans-serif;
+  --font-family: "Montserrat", sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer components {
+  .heading-primary {
+    @apply text-4xl font-bold text-text-secondary items-center justify-center;
+  }
+
+  .heading-secondary {
+    @apply text-xl md:text-2xl font-bold text-secondary mb-6 text-center;
+  }
+
+  .paragraph-primary {
+    @apply text-text-secondary;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-text-primary px-4 py-2 rounded-lg hover:bg-primary-hover hover:text-text-secondary transition;
+  }
+  
+  .btn-secondary {
+    @apply bg-text-secondary text-white px-4 py-2 rounded-lg hover:bg-primary hover:text-text-secondary transition;
+  }
+
+  /* TABLE */
+  .table-wrapper {
+    @apply w-full overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm;
+  }
+
+  .table-base {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .table-head {
+    @apply bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-600;
+  }
+
+  .table-head th {
+    @apply px-4 py-3;
+  }
+
+  .table-row {
+    @apply border-t border-gray-100 transition hover:bg-gray-50;
+  }
+
+  .table-cell {
+    @apply px-4 py-3 text-gray-700;
+  }
+
+  .table-empty {
+    @apply py-10 text-center text-gray-400;
+  }
+
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm;
+  }
+
+  /* MODAL BOX */
+  .modal-container {
+    @apply w-full max-w-lg rounded-xl bg-white shadow-xl;
+    @apply animate-fade-in;
+  }
+
+  .modal-header {
+    @apply flex items-center justify-between border-b border-gray-200 px-5 py-3;
+  }
+
+  .modal-title {
+    @apply text-lg font-semibold text-gray-800;
+  }
+
+  .modal-close {
+    @apply rounded-md px-2 py-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800;
+  }
+
+  .modal-body {
+    @apply p-5 text-gray-700;
+  }
+
+  /* MAIN LAYOUT FIX */
+  .login-left {
+    @apply w-full md:w-1/2 flex flex-col justify-center items-center md:items-start
+    bg-green-500 text-white px-6 md:px-16 py-16 md:py-0
+    relative overflow-hidden text-center md:text-left;
+  }
+
+  /* CURVED BACKGROUND */
+  .login-left::before {
+    content: "";
+    @apply hidden md:block absolute right-[-120px] top-0 h-full w-[400px] bg-green-400 rounded-full;
+  }
+
+  /* TITLE */
+  .login-title {
+    @apply text-4xl md:text-6xl font-extrabold drop-shadow-md z-10;
+  }
+
+  .login-subtitle {
+    @apply text-base md:text-lg mt-3 md:mt-4 z-10;
+  }
+
+  /* RIGHT SIDE */
+  .login-right {
+    @apply w-full md:w-1/2 flex items-center justify-center bg-white px-6 py-12 md:py-0;
+  }
+
+  /* CARD */
+  .login-card {
+    @apply w-full max-w-sm flex flex-col items-center
+    p-6 md:p-8 rounded-xl shadow-lg border border-gray-100;
+  }
+
+  /* HEADING */
+  .login-heading {
+    @apply text-xl md:text-2xl font-bold text-green-600 mb-6 text-center;
+  }
+
+  /* FORM */
+  .login-form {
+    @apply w-full flex flex-col gap-4;
+  }
+
+  /* INPUT */
+  .input-field {
+    @apply w-full px-4 py-2 border text-black border-gray-300 rounded-md
+    focus:outline-none focus:ring-2 focus:ring-green-400;
+  }
+
+  .navbar-heading {
+    @apply container mx-auto px-4 py-3 flex justify-between items-center;
+  }
+
+  .navbar-links {
+    @apply text-text-secondary font-bold hover:text-text-primary transition;
+  }
+
+  .home-left  {
+    @apply w-full h-full md:w-1/2 flex flex-col justify-center items-center md:items-start
+    text-white px-6 md:px-16 py-16 md:py-0
+    relative overflow-hidden text-center md:text-left;
+  }
+
+  .home-title {
+    @apply md:text-4xl text-4xl font-family font-extrabold tracking-tight drop-shadow-md z-10;
+  }
+
+  .div-panel {
+    @apply min-h-[calc(100vh-4rem)] md:min-h-[calc(100vh-5rem)] rounded-2xl border-0 shadow-xl m-5 p-5 justify-center items-center content-center;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.15s ease-out;
 }
