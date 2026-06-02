@@ -160,7 +160,7 @@
   }
 
   .navbar-links {
-    @apply text-text-secondary font-bold hover:text-text-primary transition;
+    @apply flex items-center gap-2 text-text-secondary font-bold hover:text-text-primary transition;
   }
 
   .home-left {

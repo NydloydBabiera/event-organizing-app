@@ -3,16 +3,19 @@ import { api } from "@/lib/api/api";
 import { useAuthStore } from "@/lib/stores/useAuthStore";
 import { getEvents } from "@/services/events.service";
 import Button from "@/ui/Button";
+import Card from "@/ui/Card";
 import ContentWidget from "@/ui/ContentWidget";
 import SectionLayout from "@/ui/SectionLayout";
+import { format, isThisWeek } from "date-fns";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface Event {
-  id: number;
+  event_id: number;
   name: string;
   venue: string;
   date: string;
+  date_schedule: string;
 }
 
 export default function HomePage() {
@@ -26,7 +29,7 @@ export default function HomePage() {
 
     try {
       const data = await getEvents();
-      setEvents(data.events);
+      setEvents(data);
     } catch (error) {
       console.error("Error fetching events:", error);
     } finally {
@@ -38,11 +41,19 @@ export default function HomePage() {
     fetchEvents();
   }, []);
 
+  const thisWeekEvents = events
+    .filter((event: Event) => isThisWeek(new Date(event.date_schedule)))
+    .slice(0, 3);
+
+  const isEmpty = thisWeekEvents.length === 0;
+  console.log("🚀 ~ HomePage ~ isEmpty:", isEmpty);
+
   const leftSection = (
-    <div className=" justify-center items-center content-center">
+    <div>
       <h1 className="text-4xl font-bold mb-4 heading-secondary">
         Plan your events now {user ? `, ${user.name}` : "Guest"}!
       </h1>
+
       <p className="paragraph-primary">
         Take control of your events with our Self Event Planner — an all-in-one
         platform designed to help individuals and organizations create,
@@ -57,28 +68,39 @@ export default function HomePage() {
     </div>
   );
   const rightSection = (
-    <div className="content-center items-center justify-center">
-      <h2 className="heading-secondary items-center">Your Upcoming Events</h2>
+    <div className="div-panel">
       {loading && !events ? (
         <p>Loading events...</p>
-      ) : events?.length > 0 ? (
-        <ul className="space-y-4">
-          {events.map((event: Event) => (
-            <li key={event.id} className="bg-white p-4 rounded-lg shadow">
-              <h3 className="text-xl font-bold">{event.name}</h3>
-              <p className="text-gray-600">{event.venue}</p>
-              <p className="text-gray-600">
-                {new Date(event.date).toLocaleDateString()}
-              </p>
-            </li>
-          ))}
-        </ul>
+      ) : !isEmpty ? (
+        <div className="">
+          <h2 className="heading-secondary items-center">
+            Your Upcoming Events This Week
+          </h2>
+          {events
+            .filter((event: Event) => isThisWeek(new Date(event.date_schedule)))
+            .slice(0, 3)
+            .map((event: Event) => (
+              <Card
+                key={event.event_id}
+                title={event.name}
+                subtitle={event.venue}
+                floating
+              >
+                {format(
+                  new Date(event.date_schedule),
+                  "MMMM d, yyyy 'at' h:mm a",
+                )}
+              </Card>
+            ))}
+        </div>
       ) : (
         <div className="flex flex-col h-full items-center justify-center">
           <p className="text-text-secondary">No upcoming events.</p>
           <Button
             className="btn-secondary w-50"
-            onClick={() => {router.push("/events")}}
+            onClick={() => {
+              router.push("/events");
+            }}
             disabled={loading}
           >
             Create Event
@@ -89,8 +111,8 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-58px)] border border-red-500 flex items-center justify-center">
-      <SectionLayout left={leftSection} right={rightSection}></SectionLayout>
+    <div className="min-h-[calc(100vh-58px)]  flex items-center justify-center">
+      <SectionLayout left={leftSection} right={rightSection} />
     </div>
   );
 }
