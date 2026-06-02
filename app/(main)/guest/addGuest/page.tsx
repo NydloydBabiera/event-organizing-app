@@ -1,5 +1,6 @@
 "use client";
 import { useEventStore } from "@/lib/stores/useAuthStore";
+import { useLoadingStore } from "@/lib/stores/useLoadingStore";
 import {
   addGuestToEvent,
   deleteGuest,
@@ -59,6 +60,7 @@ export default function AddGuestPage() {
   const [isOpenModal, setIsOpenModal] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const { startLoading, stopLoading } = useLoadingStore();
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({
@@ -69,6 +71,7 @@ export default function AddGuestPage() {
   };
 
   const fetchGuests = async () => {
+    startLoading("Fetching guests...");
     try {
       setLoading(true);
       if (!event?.event_id) return;
@@ -79,10 +82,12 @@ export default function AddGuestPage() {
       console.error("Error fetching guests:", error);
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
   const handleSubmitEvent = async () => {
+    startLoading(isEditing ? "Updating guest..." : "Saving guest...");
     try {
       setLoading(true);
       const data = isEditing
@@ -94,6 +99,7 @@ export default function AddGuestPage() {
       console.error("Error adding guest:", error);
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
@@ -133,6 +139,7 @@ export default function AddGuestPage() {
 
   const handleDeleteEvent = async () => {
     console.log(values);
+    startLoading("Deleting guest...");
     try {
       setLoading(true);
       const data = await deleteGuest(values.guest_id);
@@ -143,6 +150,7 @@ export default function AddGuestPage() {
     } finally {
       setLoading(false);
       setIsDeleting(false);
+      stopLoading();
     }
   };
 

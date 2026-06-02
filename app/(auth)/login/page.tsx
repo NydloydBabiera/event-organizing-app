@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/lib/stores/useAuthStore";
+import { useLoadingStore } from "@/lib/stores/useLoadingStore";
 import { login, registerUser } from "@/services/auth.service";
 import Button from "@/ui/Button";
 import Form, { FormField } from "@/ui/Form";
@@ -43,6 +44,7 @@ export default function Login() {
     email: "",
     password: "",
   });
+  const { startLoading, stopLoading } = useLoadingStore();
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({
@@ -52,18 +54,20 @@ export default function Login() {
   };
 
   const handleSubmitEvent = async () => {
+    startLoading("Creating user...");
     try {
       setLoading(true);
       const data = await registerUser(values);
-      console.log("Guest added:", data);
     } catch (error) {
       console.error("Error adding guest:", error);
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
   const handleLogin = async () => {
+    startLoading("Logging in...");
     try {
       setLoading(true);
       setError("");
@@ -85,6 +89,7 @@ export default function Login() {
       setError(err.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 

@@ -8,7 +8,7 @@ import Card from "@/ui/Card";
 import DataTable from "@/ui/DataTable";
 import Modal from "@/ui/Modal";
 import { format } from "date-fns";
-import { FolderKanban, PlusIcon } from "lucide-react";
+import { ArrowLeft, FolderKanban, PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -61,6 +61,7 @@ export default function GuestPage() {
   };
 
   useEffect(() => {
+    if(!user) return;
     fetchEvents();
   }, [user]);
 
@@ -78,6 +79,7 @@ export default function GuestPage() {
   return (
     <div>
       <div className="div-panel">
+        <h1 className="heading-secondary">Manage your guest lists </h1>
         {loading && !events ? (
           <p>Loading events...</p>
         ) : events?.length > 0 ? (
@@ -93,19 +95,24 @@ export default function GuestPage() {
                     Click to view guest list
                   </button>
                 }
+                floating
               />
             ))}
           </div>
         ) : (
           <div className="flex flex-col h-full items-center justify-center">
-            <p className="paragraph-primary">No upcoming events.</p>
+            <p className="paragraph-primary">
+              You don't have any events created yet.
+            </p>
             <Button
               className="btn-secondary w-40 text-center"
-              onClick={() => {router.push("/events")}}
+              onClick={() => {
+                router.push("/events");
+              }}
               disabled={loading}
-              icon={<PlusIcon/>}
+              icon={<ArrowLeft />}
             >
-              Create Event
+              Go to event
             </Button>
           </div>
         )}

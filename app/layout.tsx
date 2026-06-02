@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/contexts/AuthContext";
 import NavBar from "@/ui/Navbar";
+import GlobalLoadingModal from "@/ui/LoadingModal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -30,7 +30,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="h-full bg-background text-text-primary">
-        {/* <AuthProvider>{children}</AuthProvider> */}
+        <GlobalLoadingModal />
         {children}
       </body>
     </html>

@@ -1,5 +1,6 @@
 "use client";
 import { useAuthStore } from "@/lib/stores/useAuthStore";
+import { useLoadingStore } from "@/lib/stores/useLoadingStore";
 import {
   createEvent,
   deleteEvent,
@@ -70,6 +71,7 @@ export default function EventsPage() {
   const [viewDetails, setViewDetails] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const { startLoading, stopLoading } = useLoadingStore();
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({ ...prev, [name]: value, user_id: user?.id }));
@@ -79,6 +81,7 @@ export default function EventsPage() {
     setValues(initialValues);
   };
   const handleSubmitEvent = async (e: React.SubmitEvent) => {
+    startLoading(isEditing ? "Updating event.." : "Saving event...");
     e.preventDefault();
     console.log(values);
     try {
@@ -93,10 +96,12 @@ export default function EventsPage() {
       setError(err.response?.data?.message || "Login failed");
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
 
   const fetchEvents = async () => {
+    startLoading("Fetching events...");
     try {
       setLoading(true);
       const data = await getEventsByUser(user?.id as Number);
@@ -106,6 +111,7 @@ export default function EventsPage() {
       console.error("Error fetching events:", error);
     } finally {
       setLoading(false);
+      stopLoading();
     }
   };
   const handleAddEvent = () => {
@@ -115,6 +121,7 @@ export default function EventsPage() {
   };
 
   useEffect(() => {
+    if (!user) return;
     fetchEvents();
   }, [user]);
 
@@ -175,6 +182,7 @@ export default function EventsPage() {
   };
 
   const handleDeleteEvent = async () => {
+     startLoading("Deleting event...");
     console.log(values);
     try {
       setLoading(true);
@@ -186,6 +194,7 @@ export default function EventsPage() {
     } finally {
       setLoading(false);
       setIsDeleting(false);
+      stopLoading();
     }
   };
   const cardButtons = (event: Event) => (

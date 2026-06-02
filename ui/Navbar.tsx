@@ -12,8 +12,9 @@ export default function Navbar() {
 
   const navLinks = [
     { href: "/home", label: "HOME" },
-    { href: "/events", label: "EVENTS" },
+    { href: "/events", label: "MANAGE EVENTS" },
     { href: "/guest", label: "GUEST" },
+    { href: "/tasks", label: "TASKS" },
   ];
   return (
     <nav className="bg-secondary shadow-md">
