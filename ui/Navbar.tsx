@@ -13,7 +13,7 @@ export default function Navbar() {
   const navLinks = [
     { href: "/home", label: "HOME" },
     { href: "/events", label: "EVENTS" },
-    { href: "/hosts", label: "HOSTS" },
+    { href: "/guest", label: "GUEST" },
   ];
   return (
     <nav className="bg-secondary shadow-md">

@@ -1,19 +1,67 @@
 "use client";
 
 import { useAuthStore } from "@/lib/stores/useAuthStore";
-import { login } from "@/services/auth.service";
+import { login, registerUser } from "@/services/auth.service";
 import Button from "@/ui/Button";
+import Form, { FormField } from "@/ui/Form";
 import InputField from "@/ui/InputFields";
+import Modal from "@/ui/Modal";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+const fields: FormField[] = [
+  {
+    name: "name",
+    label: "Full name",
+    type: "text",
+    placeholder: "Enter your name",
+  },
+  {
+    name: "email",
+    label: "Email",
+    type: "text",
+    placeholder: "Enter your email",
+  },
+  {
+    name: "password",
+    label: "Password",
+    type: "password",
+    placeholder: "Enter your password",
+  },
+];
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isOpenModal, setIsOpenModal] = useState(false);
   const router = useRouter();
   const setUser = useAuthStore.getState().setUser;
+  const [values, setValues] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const handleChange = (name: string, value: string) => {
+    setValues((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmitEvent = async () => {
+    try {
+      setLoading(true);
+      const data = await registerUser(values);
+      console.log("Guest added:", data);
+    } catch (error) {
+      console.error("Error adding guest:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogin = async () => {
     try {
@@ -27,7 +75,7 @@ export default function Login() {
       if (data.token) {
         document.cookie = `token=${data.token}; path=/; max-age=86400; SameSite=Lax`;
 
-        setUser({ name: data.name, email: data.email });
+        setUser({ id: data.id, name: data.name, email: data.email });
         router.push("/home");
       } else {
         setError("No token received");
@@ -39,6 +87,25 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  const createAccountDetailsSection = (
+    <div>
+      <div className="max-w-md mx-auto">
+        <Form
+          fields={fields}
+          values={values}
+          onChange={handleChange}
+          onSubmit={handleSubmitEvent}
+          submitText="Login"
+          footer={
+            <Button className="btn-primary w-full" disabled={loading}>
+              Register
+            </Button>
+          }
+        />
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
@@ -77,9 +144,23 @@ export default function Login() {
             >
               {loading ? "Signing in..." : "Sign in"}
             </Button>
+            <Button
+              className="btn-primary w-full"
+              onClick={() => setIsOpenModal(true)}
+              disabled={loading}
+            >
+              Create Account
+            </Button>
           </div>
         </div>
       </div>
+      <Modal
+        isOpen={isOpenModal}
+        onClose={() => setIsOpenModal(false)}
+        title="Create your account"
+      >
+        {createAccountDetailsSection}
+      </Modal>
     </div>
   );
 }

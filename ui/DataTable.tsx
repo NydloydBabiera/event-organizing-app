@@ -1,14 +1,17 @@
 type Column<T> = {
   key: keyof T;
   title: string;
+  render?: (row: T) => React.ReactNode;
 };
 
 type DataTableProps<T> = {
   columns: Column<T>[];
   data: T[];
+  render?: (row: T) => React.ReactNode;
 };
 
 export default function DataTable<T>({ columns, data }: DataTableProps<T>) {
+
   return (
     <div className="table-wrapper">
       <table className="table-base">
@@ -21,22 +24,30 @@ export default function DataTable<T>({ columns, data }: DataTableProps<T>) {
         </thead>
 
         <tbody>
-          {data.length === 0 ? (
+          {!data ? (
             <tr>
               <td colSpan={columns.length} className="table-empty">
                 No data available
               </td>
             </tr>
-          ) : (
-            data.map((row, index) => (
+          ) : data.length > 0 ? (
+            data?.map((row, index) => (
               <tr key={index} className="table-row">
                 {columns.map((column) => (
                   <td key={String(column.key)} className="table-cell">
-                    {String(row[column.key])}
+                    {column.render
+                      ? column.render(row)
+                      : String(row[column.key])}
                   </td>
                 ))}
               </tr>
             ))
+          ) : (
+            <tr>
+              <td colSpan={columns.length} className="table-empty">
+                No data available
+              </td>
+            </tr>
           )}
         </tbody>
       </table>

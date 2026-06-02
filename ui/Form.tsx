@@ -7,7 +7,7 @@ export type FieldType =
   | "number"
   | "textarea"
   | "select"
-  | "date"
+  | "dateSchedule"
   | "date-range";
 
 export type FormField = {
@@ -22,10 +22,19 @@ interface ReusableFormProps {
   fields: FormField[];
   values: Record<string, any>;
   onChange: (name: string, value: any) => void;
-  onSubmit: () => void;
+  onSubmit?: (e: React.SubmitEvent) => void;
   submitText?: string;
   loading?: boolean;
   footer?: React.ReactNode;
+  isDisabled?: boolean;
+}
+function toDateTimeLocal(value: string) {
+  const date = new Date(value);
+
+  const offset = date.getTimezoneOffset();
+  const localDate = new Date(date.getTime() - offset * 60000);
+
+  return localDate.toISOString().slice(0, 16);
 }
 
 export default function Form({
@@ -34,6 +43,7 @@ export default function Form({
   onChange,
   onSubmit,
   footer,
+  isDisabled,
 }: ReusableFormProps) {
   const renderField = (field: FormField) => {
     const commonProps = {
@@ -46,8 +56,8 @@ export default function Form({
       placeholder: field.placeholder,
       className:
         "input-field w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary",
+      disabled: isDisabled,
     };
-
     switch (field.type) {
       case "textarea":
         return <textarea {...commonProps} rows={4} />;
@@ -64,8 +74,14 @@ export default function Form({
           </select>
         );
 
-      case "date":
-        return <input type="date" {...commonProps} />; // ✅ HERE
+      case "dateSchedule":
+        return (
+          <input
+            type="datetime-local"
+            {...commonProps}
+            value={commonProps.value ? toDateTimeLocal(commonProps.value) : ""}
+          />
+        ); // ✅ HERE
 
       case "date-range":
         return (

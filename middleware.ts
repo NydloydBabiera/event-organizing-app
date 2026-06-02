@@ -29,5 +29,5 @@ export function middleware(request: NextRequest) {
 
 // Apply middleware only where needed
 export const config = {
-  matcher: ["/", "/home/:path*", "/events/:path*", "/hosts/:path*"],
+  matcher: ["/", "/home/:path*", "/events/:path*", "/guest/:path*"],
 };

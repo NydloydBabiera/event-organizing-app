@@ -6,6 +6,12 @@ interface LoginPayload {
   password: string;
 }
 
+interface RegisterPayload {
+  name: string,
+  email: string,
+  password: string,
+}
+
 export const login = async (
   payload: LoginPayload
 ) => {
@@ -16,3 +22,8 @@ export const login = async (
 
   return response.data;
 };
+
+export const registerUser = async (payload: RegisterPayload) => {
+  const response = await api.post("/users/register",payload);
+  return response.data
+}

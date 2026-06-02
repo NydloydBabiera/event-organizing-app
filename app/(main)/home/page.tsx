@@ -5,6 +5,7 @@ import { getEvents } from "@/services/events.service";
 import Button from "@/ui/Button";
 import ContentWidget from "@/ui/ContentWidget";
 import SectionLayout from "@/ui/SectionLayout";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 interface Event {
@@ -18,6 +19,7 @@ export default function HomePage() {
   const user = useAuthStore((state) => state.user);
   const [loading, setLoading] = useState(false);
   const [events, setEvents] = useState([]);
+  const router = useRouter();
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -37,7 +39,7 @@ export default function HomePage() {
   }, []);
 
   const leftSection = (
-    <div className="border border-blue-500 justify-center items-center content-center">
+    <div className=" justify-center items-center content-center">
       <h1 className="text-4xl font-bold mb-4 heading-secondary">
         Plan your events now {user ? `, ${user.name}` : "Guest"}!
       </h1>
@@ -55,7 +57,7 @@ export default function HomePage() {
     </div>
   );
   const rightSection = (
-    <div className="border border-red-500  content-center items-center justify-center">
+    <div className="content-center items-center justify-center">
       <h2 className="heading-secondary items-center">Your Upcoming Events</h2>
       {loading && !events ? (
         <p>Loading events...</p>
@@ -76,7 +78,7 @@ export default function HomePage() {
           <p className="text-text-secondary">No upcoming events.</p>
           <Button
             className="btn-secondary w-50"
-            // onClick={handleLogin}
+            onClick={() => {router.push("/events")}}
             disabled={loading}
           >
             Create Event
@@ -87,7 +89,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="animate-float-up">
+    <div className="min-h-[calc(100vh-58px)] border border-red-500 flex items-center justify-center">
       <SectionLayout left={leftSection} right={rightSection}></SectionLayout>
     </div>
   );
