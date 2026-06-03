@@ -344,7 +344,7 @@ export default function TasksPage() {
         </div>
       ) : (
         <div>
-          <p className="text-text-secondary">Select and event to add a tasks</p>
+          <p className="paragraph-primary">Select an event to populate the tasks</p>
         </div>
       )}
     </div>

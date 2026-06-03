@@ -1,3 +1,9 @@
+## Requirements
+- Node 22
+- React 19
+- Next.js 16
+- Tailwind 4
+
 ## Manual Setup
 - setup .env
 ## CLI command to run
