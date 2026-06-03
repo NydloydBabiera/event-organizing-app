@@ -1,6 +1,7 @@
 "use client";
 
 import NavBar from "@/ui/Navbar";
+import Notification from "@/ui/Notification";
 
 
 export default function ProtectedMain({
@@ -12,6 +13,7 @@ export default function ProtectedMain({
     <main className="app-content">
       <NavBar />
       {children}
+      <Notification />
     </main>
   );
 }

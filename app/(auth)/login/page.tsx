@@ -2,6 +2,7 @@
 
 import { useAuthStore } from "@/lib/stores/useAuthStore";
 import { useLoadingStore } from "@/lib/stores/useLoadingStore";
+import { useNotificationStore } from "@/lib/stores/useNotificationStore";
 import { login, registerUser } from "@/services/auth.service";
 import Button from "@/ui/Button";
 import Form, { FormField } from "@/ui/Form";
@@ -45,6 +46,9 @@ export default function Login() {
     password: "",
   });
   const { startLoading, stopLoading } = useLoadingStore();
+  const showNotification = useNotificationStore(
+    (state) => state.showNotification,
+  );
 
   const handleChange = (name: string, value: string) => {
     setValues((prev) => ({
@@ -58,11 +62,14 @@ export default function Login() {
     try {
       setLoading(true);
       const data = await registerUser(values);
-    } catch (error) {
+      showNotification(data.message, "success");
+    } catch (error: any) {
       console.error("Error adding guest:", error);
+      showNotification(error.response?.data?.message || "Failed to register user", "error");
     } finally {
       setLoading(false);
       stopLoading();
+      
     }
   };
 
@@ -80,6 +87,8 @@ export default function Login() {
         document.cookie = `token=${data.token}; path=/; max-age=86400; SameSite=Lax`;
 
         setUser({ id: data.id, name: data.name, email: data.email });
+        
+      showNotification("Logged in successfully", "success");
         router.push("/home");
       } else {
         setError("No token received");
@@ -87,6 +96,8 @@ export default function Login() {
       }
     } catch (err: any) {
       setError(err.response?.data?.message || "Login failed");
+      console.log("error");
+      showNotification("Failed to create event", "error");
     } finally {
       setLoading(false);
       stopLoading();

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/ui/Navbar";
 import GlobalLoadingModal from "@/ui/LoadingModal";
+import Notification from "@/ui/Notification";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,6 +33,8 @@ export default function RootLayout({
       <body className="h-full bg-background text-text-primary">
         <GlobalLoadingModal />
         {children}
+
+        <Notification />
       </body>
     </html>
   );
